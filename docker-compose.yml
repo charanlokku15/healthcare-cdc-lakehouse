@@ -56,7 +56,7 @@ services:
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      CLUSTER_ID: meditrack-kafka-cluster-1
+      CLUSTER_ID: _RJirzZdTmiI9t2BddP_6w
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -74,7 +74,7 @@ services:
       - meditrack-net
 
   kafka-connect:
-    image: debezium/connect:2.7
+    image: debezium/connect:2.7.3.Final
     container_name: meditrack-kafka-connect
     restart: unless-stopped
     depends_on:
@@ -116,7 +116,7 @@ services:
     volumes:
       - minio-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -124,7 +124,7 @@ services:
       - meditrack-net
 
   minio-init:
-    image: minio/mc:RELEASE.2024-06-13T02-13-15Z
+    image: minio/mc:RELEASE.2024-07-31T15-58-33Z-cpuv1
     container_name: meditrack-minio-init
     depends_on:
       minio:
