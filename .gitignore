@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Docker
+*.log
+
+# Airflow
+airflow/logs/
+airflow/plugins/
+airflow.db
+
+# dbt
+dbt/meditrack/target/
+dbt/meditrack/dbt_packages/
+dbt/meditrack/logs/
+
+# Env / secrets
+.env
+*.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
