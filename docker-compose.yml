@@ -159,7 +159,7 @@ services:
       - meditrack-net
 
   spark:
-    image: tabulario/spark-iceberg:3.5.1_1.6.0
+    image: tabulario/spark-iceberg:3.5.5_1.8.1
     container_name: meditrack-spark
     restart: unless-stopped
     depends_on:
