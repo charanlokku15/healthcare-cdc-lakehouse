@@ -1,4 +1,11 @@
 -- =====================================================================
+-- Airflow's own metadata database -- kept separate from the application
+-- database (meditrack) rather than sharing it. Orchestration metadata
+-- and application data shouldn't live in the same database.
+-- =====================================================================
+CREATE DATABASE airflow;
+
+-- =====================================================================
 -- MediTrack — Healthcare Claims Processing Platform
 -- Source schema for CDC capture via Debezium
 -- =====================================================================

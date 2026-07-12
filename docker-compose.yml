@@ -179,19 +179,28 @@ services:
       - meditrack-net
 
   airflow:
-    image: apache/airflow:2.9.2
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: meditrack-airflow:local
     container_name: meditrack-airflow
     restart: unless-stopped
     depends_on:
       - postgres
+    # Running as root so the container can read /var/run/docker.sock
+    # regardless of the host's docker group GID. Fine for local dev;
+    # a production setup would map the matching docker GID instead.
+    user: "0:0"
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://meditrack:meditrack_dev_pw@postgres/meditrack
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://meditrack:meditrack_dev_pw@postgres/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     ports:
       - "8081:8080"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./data_generator:/opt/airflow/data_generator:ro
+      - /var/run/docker.sock:/var/run/docker.sock
     command: standalone
     networks:
       - meditrack-net

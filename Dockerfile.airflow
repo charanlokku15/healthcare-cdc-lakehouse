@@ -1,0 +1,15 @@
+# Extends the official Airflow image with:
+#   - the docker CLI, so BashOperator tasks can run `docker exec` against
+#     sibling containers on the host (meditrack-spark, meditrack-postgres)
+#   - psycopg2-binary, so the CDC change-driver script (which this image
+#     also runs directly) can connect to Postgres
+FROM apache/airflow:2.9.2
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends docker.io \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+RUN pip install --no-cache-dir psycopg2-binary==2.9.9
