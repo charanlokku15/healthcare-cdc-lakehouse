@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: gold
+    database: gold_catalog
+    schema: gold
+    tables:
+      - name: claims_by_status
+        description: Claim volume and dollar totals by status, built from DQ-valid Silver claims.
+      - name: provider_performance
+        description: Per-provider claim approval/denial rates and appointment completion rates.
+      - name: patient_journey
+        description: Per-patient claim/prescription/appointment summary.
+
+  - name: silver
+    database: gold_catalog
+    schema: silver
+    tables:
+      - name: patients
+        description: Deduplicated, typed, DQ-flagged current-state patient records.
+      - name: providers
+      - name: claims
+      - name: prescriptions
+      - name: appointments

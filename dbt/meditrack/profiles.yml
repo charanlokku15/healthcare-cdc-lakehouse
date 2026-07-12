@@ -1,0 +1,23 @@
+meditrack:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'meditrack.duckdb'
+      extensions:
+        - httpfs
+        - iceberg
+      secrets:
+        - type: s3
+          endpoint: localhost:9002
+          key_id: meditrack
+          secret: meditrack_dev_pw
+          use_ssl: false
+          url_style: path
+      attach:
+        - path: meditrack
+          type: iceberg
+          alias: gold_catalog
+          options:
+            endpoint: 'http://localhost:8181'
+            authorization_type: 'none'

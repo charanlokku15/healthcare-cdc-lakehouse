@@ -1,0 +1,15 @@
+name: 'meditrack'
+version: '1.0.0'
+config-version: 2
+
+profile: 'meditrack'
+
+model-paths: ["models"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  meditrack:
+    marts:
+      +materialized: table

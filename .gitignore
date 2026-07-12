@@ -17,6 +17,8 @@ airflow.db
 dbt/meditrack/target/
 dbt/meditrack/dbt_packages/
 dbt/meditrack/logs/
+dbt/meditrack/*.duckdb
+dbt/meditrack/*.duckdb.wal
 
 # Env / secrets
 .env
@@ -33,3 +35,4 @@ Thumbs.db
 spark-warehouse/
 metastore_db/
 derby.log
+dbt/meditrack/.user.yml

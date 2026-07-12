@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: fct_claims_by_status
+    description: One row per claim status, with volume and dollar totals.
+    columns:
+      - name: status
+        description: Claim status.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['submitted', 'under_review', 'approved', 'denied', 'paid', 'resubmitted']
+      - name: claim_count
+        data_tests:
+          - not_null
+
+  - name: dim_provider_risk
+    description: One row per provider, enriched with a review-priority tier based on denial and no-show rates.
+    columns:
+      - name: provider_id
+        description: Unique provider identifier.
+        data_tests:
+          - unique
+          - not_null
+      - name: review_priority
+        description: Derived risk tier for provider review triage.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['no_activity', 'high_review_priority', 'moderate_review_priority', 'low_review_priority']
