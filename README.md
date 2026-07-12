@@ -5,41 +5,6 @@ capture (CDC), Apache Iceberg, and medallion-architecture data engineering
 end to end — every claim in this README is backed by a real, reproduced
 test, linked below, not just a description of intended behavior.
 
-This is Project 2 in a three-project data engineering portfolio. Project 1
-([enterprise-retail-platform](https://github.com/charanlokku15/enterprise-retail-platform))
-proved a full batch + streaming platform could be built end to end.
-MediTrack exists to prove the three things that project didn't cover: CDC,
-Iceberg, and a true three-layer medallion architecture.
-
-## What this project demonstrates
-
-- **Change Data Capture** — Debezium reading Postgres's write-ahead log
-  directly, not polling or re-querying the source table
-- **Apache Iceberg** — ACID transactions, schema evolution without
-  rewriting existing data, and time travel to query a table exactly as it
-  existed at a past point in time
-- **Medallion architecture** — Bronze (raw CDC history), Silver (deduped,
-  typed, data-quality-flagged current state), Gold (business aggregates)
-- **Orchestration** — a single Airflow DAG runs the entire pipeline
-  end to end, instead of triggering each stage by hand
-- **dbt on the lakehouse** — dbt-duckdb attaches directly to the Iceberg
-  REST catalog, adding schema tests and a small amount of real business
-  logic on top of what Spark already computed
-
-## Architecturecat > README.md << 'DOCEOF'
-# MediTrack — Healthcare Claims CDC Lakehouse
-
-A healthcare claims processing platform built to demonstrate change data
-capture (CDC), Apache Iceberg, and medallion-architecture data engineering
-end to end — every claim in this README is backed by a real, reproduced
-test, linked below, not just a description of intended behavior.
-
-This is Project 2 in a three-project data engineering portfolio. Project 1
-([enterprise-retail-platform](https://github.com/charanlokku15/enterprise-retail-platform))
-proved a full batch + streaming platform could be built end to end.
-MediTrack exists to prove the three things that project didn't cover: CDC,
-Iceberg, and a true three-layer medallion architecture.
-
 ## What this project demonstrates
 
 - **Change Data Capture** — Debezium reading Postgres's write-ahead log
@@ -56,41 +21,63 @@ Iceberg, and a true three-layer medallion architecture.
   logic on top of what Spark already computed
 
 ## Architecture
-Postgres (source, WAL logical replication)
-|
-v
-Debezium  --------------------->  Kafka
-(reads WAL via pgoutput)          (one topic per source table)
-|                                  |
-|                                  v
-|                       Spark Structured Streaming
-|                       (kafka_to_bronze.py, availableNow trigger)
-|                                  |
-|                                  v
-|                          Iceberg Bronze
-|                    (full raw CDC history, every insert/update/delete)
-|                                  |
-|                                  v
-|                      Spark batch (bronze_to_silver.py)
-|                (dedup to current state, typed columns, DQ flagging)
-|                                  |
-|                                  v
-|                          Iceberg Silver
-|                                  |
-|                                  v
-|                      Spark batch (silver_to_gold.py)
-|                    (business aggregates, DQ-valid rows only)
-|                                  |
-|                                  v
-|                          Iceberg Gold
-|                                  |
-|                                  v
-|                        dbt (via DuckDB + Iceberg REST catalog)
-|                    (schema tests, provider risk categorization)
-|
-+--> drive_cdc_changes.py (realistic ongoing mutations, for demo/testing)
-Airflow DAG (meditrack_pipeline) orchestrates:
-drive_cdc_changes -> bronze -> silver -> gold
+
+```mermaid
+graph TD
+    classDef database fill:#114B3E,stroke:#0A2F27,stroke-width:2px,color:#fff;
+    classDef engine fill:#1A365D,stroke:#0A192F,stroke-width:2px,color:#fff;
+    classDef storage fill:#2D3748,stroke:#1A202C,stroke-width:2px,color:#fff;
+    classDef script fill:#4A5568,stroke:#2D3748,stroke-width:1px,color:#fff;
+    classDef orchestrator fill:#744210,stroke:#4A2711,stroke-width:2px,color:#fff;
+
+    subgraph "Orchestration"
+        Airflow["Airflow DAG<br/>meditrack_pipeline"]
+    end
+    class Airflow orchestrator;
+
+    Postgres[("Postgres Source<br/>WAL Logical Replication")]:::database
+    CDC_Script["drive_cdc_changes.py<br/>Ongoing Mutation Simulation"]:::script
+
+    Debezium["Debezium<br/>Reads WAL via pgoutput"]:::engine
+    Kafka[["Kafka<br/>One Topic per Source Table"]]:::storage
+
+    Spark_Bronze["Spark Structured Streaming<br/>kafka_to_bronze.py<br/>availableNow trigger"]:::engine
+    Iceberg_Bronze[("Iceberg Bronze<br/>Full Raw CDC History")]:::database
+
+    Spark_Silver["Spark Batch<br/>bronze_to_silver.py"]:::engine
+    Iceberg_Silver[("Iceberg Silver<br/>Deduped, Typed, DQ-Flagged")]:::database
+
+    Spark_Gold["Spark Batch<br/>silver_to_gold.py"]:::engine
+    Iceberg_Gold[("Iceberg Gold<br/>Business Aggregates")]:::database
+
+    dbt["dbt via DuckDB<br/>Schema Tests + Risk Categorization"]:::engine
+
+    CDC_Script -->|1. Mutates data| Postgres
+    Postgres -->|2. CDC stream| Debezium
+    Debezium -->|3. Publish| Kafka
+    Kafka -->|4. Ingest| Spark_Bronze
+    Spark_Bronze -->|5. Write raw| Iceberg_Bronze
+    Iceberg_Bronze -->|6. Process| Spark_Silver
+    Spark_Silver -->|7. Clean and flag| Iceberg_Silver
+    Iceberg_Silver -->|8. Aggregate| Spark_Gold
+    Spark_Gold -->|9. Write valid metrics| Iceberg_Gold
+    Iceberg_Gold -->|10. Transform and test| dbt
+
+    Airflow -.->|Triggers| CDC_Script
+    Airflow -.->|Triggers| Spark_Bronze
+    Airflow -.->|Triggers| Spark_Silver
+    Airflow -.->|Triggers| Spark_Gold
+    Airflow -.->|Triggers| dbt
+
+    subgraph "Lakehouse Processing Core"
+        Iceberg_Bronze
+        Spark_Silver
+        Iceberg_Silver
+        Spark_Gold
+        Iceberg_Gold
+    end
+```
+
 ## Tech stack
 
 - **Source database:** PostgreSQL 16, logical replication (`wal_level=logical`)
